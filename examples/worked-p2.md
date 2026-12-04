@@ -9,15 +9,24 @@ A complete full-tier Bugcrowd report, anonymized. Names, targets, and numbers ar
 ---
 * **Target:** `https://app.atlas.example` (WEB_APPLICATION, in scope)
 * **VRT:** `Broken Access Control > IDOR` (default P3)
-* **Severity:** **P2 — CVSS 3.1 `AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N` = 7.7**
-* **Asset:** `app.atlas.example` — billing invoice API
+* **Severity:** **P2, CVSS 3.1 `AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N` = 7.7**
+* **Asset:** `app.atlas.example` (billing invoice API)
 * **Version:** build `2026.12.01`. Evidence level 4.
 * **Verified:** 2026-12-03, 2026-12-04.
 ---
 
 # Summary
 
-The invoice endpoint authorizes by an `account_id` query parameter and never checks that the invoice belongs to the caller. Any authenticated user can read another tenant's invoice by changing one integer. We created two accounts, requested the second account's invoice from the first, and retrieved its billing address, tax ID, and line items. The same request returns the caller's own invoice when the id is unchanged and returns `404` for a missing id, so the leak is the ownership check, not a global response. The root cause is a missing object-owner comparison in `InvoiceController.show`. The fix is to compare `invoice.account_id` with the session account, and to add a regression test for cross-tenant reads.
+The invoice endpoint authorizes by an `account_id` query parameter and never checks that the invoice belongs to the caller. Any authenticated user can read another tenant's billing record by changing one integer. The leak exposes company names, billing addresses, tax IDs, invoice totals, and line items across every tenant.
+
+The endpoint loads the invoice by id and returns it without comparing `invoice.account_id` to the session account. We created two accounts, requested the second account's invoice from the first, and retrieved its billing address, tax ID, and line items. A missing id returns 404, so the leak is the ownership check, not a global response.
+
+- **Root cause:** no object-owner comparison in `InvoiceController.show`.
+- **Impact:** cross-tenant billing PII, 12 of 12 consecutive ids readable.
+- **Consequence:** any authenticated user can map the customer base and invoice values.
+- **Worst case:** the full billing record of every tenant.
+
+The fix is to scope the query by `account_id` and add a regression test.
 
 ---
 
@@ -84,7 +93,7 @@ The nearest session finding concerns session fixation: the session id is not rot
 
 # Steps to Reproduce
 
-The reader needs two accounts on the in-scope host. Steps 01–04 take about two minutes.
+The reader needs two accounts on the in-scope host. Steps 01 to 04 take about two minutes.
 
 ## Prerequisites
 
@@ -178,7 +187,9 @@ NEGATIVE_CONTROL_REJECTED=true
 
 # Impact
 
-The failure exposes the full billing record of every tenant to any authenticated user.
+The failure exposes every tenant's billing record to any authenticated user. Company name, billing address, tax ID, invoice total, and line items are readable by changing one integer. The attacker can map the customer base and invoice values over time.
+
+The mechanism is a missing ownership predicate. `InvoiceController.show` loads by id only, and `InvoiceResource` serializes the full record. We read 12 of 12 consecutive ids from a second account; a missing id still returns 404.
 
 ## Cross-tenant billing data
 

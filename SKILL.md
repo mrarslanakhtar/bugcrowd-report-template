@@ -72,20 +72,38 @@ When in doubt, write the full tier.
 |---|---|---|
 | 1 | **Title** | Title |
 | 2 | **Metadata** | Target, VRT, Severity, CVSS, Asset, Version |
-| 3 | **Summary** | Description (opening) |
+| 3 | **Summary** | Three parts: C-level 2 to 3 lines, technical paragraph, bullet chain |
 | 4 | **Severity rationale** | Description / Severity justification |
 | 5 | **Target and affected surface** | Target / Description |
 | 6 | **Actor model** | Description |
 | 7 | **Expected vs actual** | Expected Result / Actual Result |
 | 8 | **Root cause** | Description |
 | 9 | **Steps to reproduce** | Steps to Reproduce |
-| 10 | **Impact** | Impact |
+| 10 | **Impact** | C-level loss, technical mechanism, then per-consequence subheads or numbers |
 | 11 | **What is not claimed / OOS** | Description |
 | 12 | **Duplicate differentiation** | Description |
 | 13 | **Remediation** | Remediation |
 | 14 | **References and evidence** | References / Attachments |
 
 Use `#` for top-level sections, `##` for subsections, `###` for numbered steps. Put `---` before every top-level section after the title. Never start a heading with a digit.
+
+## Summary and Impact structure
+
+The Summary and Impact are the backbone of the report. Do not write them as one large paragraph.
+
+**Summary**
+
+1. **C-level paragraph, 2 to 3 lines.** Plain language: what is broken, who is affected, what they lose, and the worst case. No file names, no function names, no CWE. A non-technical reader should understand the business risk.
+2. **Technical paragraph, 4 to 6 sentences.** The exact control that is missing, where it is missing, what the code does instead, and what you executed. Use the system's nouns and one or two numbers.
+3. **Navigation block.** A short bullet or numbered chain: root cause, impact, consequence, worst case. Then one sentence for the fix.
+
+**Impact**
+
+1. **C-level paragraph, 3 to 4 lines.** Who loses what, how much, and the worst case, in plain language. No code names.
+2. **Technical paragraph.** The mechanism and the precondition. What state is reachable, why the control fails, what you executed, and the numbers that make it real.
+3. **Consequences.** Subheadings or a numbered list, one consequence each, with actor, amount, repeatability, and precondition.
+
+Rules: verdict in the first sentence of the Summary; no paragraph longer than 6 sentences; no em dashes, arrows, emoji, section signs, or decorative symbols.
 
 ## VRT selection
 
@@ -133,7 +151,7 @@ Every claim carries a level. Reproduction includes pinned versions, deterministi
 
 ## Voice
 
-Engineer-to-engineer. Short sentences, active voice, concrete nouns, numbers. First person for executed work. One idea per paragraph. No emoji, no exclamation marks, no rhetorical questions. Build an **anchor lexicon** of four to eight specific nouns per finding and use them naturally.
+Engineer-to-engineer. Short sentences, active voice, concrete nouns, numbers. First person for executed work. One idea per paragraph. No emoji, no exclamation marks, no rhetorical questions, no em dashes, no arrows, no section signs, no decorative symbols. Build an **anchor lexicon** of four to eight specific nouns per finding and use them naturally.
 
 Avoid the generic vocabulary in `references/voice-and-ai-triage.md`.
 

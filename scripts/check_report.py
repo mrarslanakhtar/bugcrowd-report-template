@@ -358,9 +358,29 @@ class Linter:
         prose = self.strip_inline(self.r.prose(start, end))
         prose = "\n".join(l for l in prose.splitlines() if not l.strip().startswith("*"))
         sentences = len(re.findall(r"[.!?](?:\s|$)", prose))
-        lo, hi = (4, 8) if self.tier == "full" else (3, 5)
+        lo, hi = (8, 14) if self.tier == "full" else (6, 10)
         if sentences < lo or sentences > hi:
             self.warn("summary", f"{sentences} sentences; target {lo}-{hi}")
+
+    SYMBOLS = [
+        ("\u2014", "em dash"),
+        ("\u2013", "en dash"),
+        ("\u2192", "arrow"),
+        ("\u2190", "arrow"),
+        ("\u2022", "bullet symbol"),
+        ("\u00a7", "section sign"),
+        ("\u2705", "emoji"),
+        ("\u274c", "emoji"),
+        ("\u26a0", "warning sign"),
+    ]
+
+    def check_symbols(self):
+        for i, line in enumerate(self.r.lines):
+            if self.r.in_code[i] or line.strip().startswith("|"):
+                continue
+            for char, name in self.SYMBOLS:
+                if char in line:
+                    self.warn("style", f"line {i+1}: {name}; use plain punctuation")
 
     def check_impact_language(self):
         bounds = self.r.section("impact")
@@ -469,6 +489,7 @@ class Linter:
         self.check_ids()
         self.check_summary()
         self.check_impact_language()
+        self.check_symbols()
         self.check_caps()
         self.check_cvss()
         self._emit(self.errors, "ERROR")

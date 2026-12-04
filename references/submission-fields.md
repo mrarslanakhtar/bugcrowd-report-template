@@ -97,7 +97,7 @@ Structure:
 
 ```markdown
 # Summary
-(4–8 sentences; no subheading before them)
+(C-level paragraph, technical paragraph, bullet chain; no subheading before them)
 
 ---
 
@@ -200,8 +200,8 @@ Name the zip `SUBMISSION_<FINDING>.zip`. Redact cookies, tokens, and other users
 - [ ] No heading starts with a digit.
 - [ ] Steps have zero package references.
 - [ ] Every step has a 2–3 sentence `Proves:`.
-- [ ] Summary is 4–8 sentences.
-- [ ] Impact has numbers and a precondition.
+- [ ] Summary has a C-level paragraph, a technical paragraph, and a bullet chain.
+- [ ] Impact has a C-level paragraph, a technical paragraph, and numbered or subheaded consequences.
 - [ ] Severity has a conditional matrix.
 - [ ] **What is not claimed / OOS** is present.
 - [ ] Duplicate differentiation is present when risk exists.

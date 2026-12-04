@@ -77,15 +77,11 @@ Rules:
 
 ## The first 200 words
 
-A triager decides whether to keep reading in the first screen. The order:
+A triager decides whether to keep reading in the first screen. Write it in three parts.
 
-1. **Sentence 1:** what is broken, in the system's own terms.
-2. **Sentence 2:** what that allows.
-3. **Sentence 3–4:** what you executed, with a number.
-4. **Sentence 5:** the worst case.
-5. **Sentence 6:** the root cause.
-6. **Sentence 7:** the fix.
-7. **Sentence 8:** the cost of leaving it.
+1. **C-level paragraph, 2 to 3 lines.** What is broken, who is affected, what they lose, and the worst case. No file names, no function names, no VRT.
+2. **Technical paragraph, 4 to 6 sentences.** The exact control that is missing, where it is missing, what the code does instead, and what you executed. One or two numbers.
+3. **Navigation block.** A short bullet or numbered chain: root cause, impact, consequence, worst case. Then one sentence for the fix and one for the cost of leaving it unfixed.
 
 No preamble, no scope statement, no methodology, no thanks.
 
@@ -95,13 +91,28 @@ No preamble, no scope statement, no methodology, no thanks.
 
 | Unit | Target | Hard limit |
 |---|---|---|
-| Sentence | 12–25 words | 40 words |
-| Paragraph | 3–5 sentences | 6 sentences |
-| Summary | 4–8 sentences | 8 |
-| Impact subsection | 1–2 paragraphs | 3 |
-| Section | 1–3 screens | — |
+| Sentence | 12 to 25 words | 40 words |
+| Paragraph | 3 to 6 sentences | 6 sentences |
+| Summary | 3 parts: C-level, technical, bullets | 6 sentences per paragraph |
+| Impact | 3 parts: C-level, technical, consequences | 6 sentences per paragraph |
+| Section | 1 to 3 screens | — |
 
 A paragraph longer than six sentences is two paragraphs. A sentence longer than forty words is two sentences.
+
+---
+
+## House style
+
+Reports are plain prose. Use normal punctuation and Markdown structure.
+
+- No em dashes or en dashes in prose. Use a comma, period, colon, or parentheses.
+- No arrows, checkmarks, warning signs, section signs, or decorative bullets.
+- No emoji.
+- No smart quotes. Use straight quotes.
+- Write ranges with "to": "steps 1 to 4", not "steps 1-4".
+- Standard Markdown headings, tables, and code fences are fine.
+
+The goal is a report that reads like an engineer wrote it, not a slide deck.
 
 ---
 

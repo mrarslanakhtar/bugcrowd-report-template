@@ -6,8 +6,8 @@ Paste directly under the title, after a `---` rule. Keep it to six lines.
 ---
 * **Target:** `https://app.example.com` (WEB_APPLICATION, in scope)
 * **VRT:** `Broken Authentication and Session Management > Password Reset` (default P2)
-* **Severity:** **P2 — CVSS 3.1 `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N` = 9.1**
-* **Asset:** `app.example.com` — account recovery flow
+* **Severity:** **P2, CVSS 3.1 `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N` = 9.1**
+* **Asset:** `app.example.com` (account recovery flow)
 * **Version:** build `2026.12.01`, verified 2026-12-04. Evidence level 4.
 * **Verified:** 2026-12-03, 2026-12-04.
 ---

@@ -60,26 +60,31 @@ No author names, Slack threads, internal IDs, or ticket numbers.
 
 ## 3. Summary
 
-**Job:** the whole report in 4–8 sentences, before any mechanics.
+**Job:** the first screen and the backbone of the report. Write three parts, with a blank line between them. Never one wall of text.
 
-Order:
+**Part 1, C-level (2 to 3 lines).** Plain language: what is broken, who is affected, what they lose, and the worst case. No file names, no function names, no VRT. A non-technical reader should understand the business risk.
 
-1. What the system does and what it fails to do.
-2. What that failure allows.
-3. What you executed (not read).
-4. The strongest consequence with a number.
-5. The root cause in plain words.
-6. The fix in one clause.
-7. The consequence of leaving it unfixed.
+**Part 2, technical (one paragraph, 4 to 6 sentences).** The exact control that is missing, where it is missing, what the code does instead, and what you executed. Use the system's nouns and one or two numbers.
+
+**Part 3, navigation (bullets or a 3-row table).** Show the chain so a triager can skim:
+
+- **Root cause:** the control that is absent.
+- **Impact:** what an attacker can do.
+- **Consequence:** what the victim loses.
+- **Worst case:** the largest reachable outcome.
+
+Then one sentence for the fix and one for the cost of leaving it unfixed.
 
 Rules:
 
-- No heading above it except `# Summary`; the paragraph starts immediately.
-- Verdict in sentence one. Numbers by sentence three.
+- Verdict in the first sentence.
+- No heading between the three parts.
+- No paragraph longer than 6 sentences.
 - No "this report", "we will show", "the following sections".
-- Every sentence must survive being read alone.
+- No adjectives that are not backed by a number.
+- No em dashes, arrows, emoji, section signs, or decorative symbols.
 
-**Quick tier:** 3–5 sentences.
+**Quick tier:** the same three parts, shorter: 2 lines of C-level, 3 to 4 sentences of technical, and three bullets.
 
 ---
 
@@ -224,22 +229,42 @@ Quick tier: 2–4 steps, same rules.
 
 ## 10. Impact
 
-**Job:** convert the mechanism into loss.
+**Job:** convert the mechanism into loss. Use the same three-part shape as the Summary.
 
-One subsection per consequence. Each:
+**Part 1, C-level (3 to 4 lines).** Who loses what, how much, and the worst case, in plain language. No code names. This is the paragraph a manager reads.
 
-- names the actor and asset;
-- gives the amount (currency, records, tenants, users);
-- states repeatability (one-shot, repeatable, linear, unbounded);
-- states the precondition;
-- ends with scale and compounding.
+**Part 2, technical (one paragraph).** The mechanism and the precondition. What state is reachable, why the control fails, what you executed, and the numbers that make it real.
+
+**Part 3, consequences (subheadings or a numbered list).** One consequence per subheading or numbered item. Each includes the actor, amount, repeatability, and precondition.
+
+Example:
+
+```markdown
+# Impact
+
+The failure exposes every tenant's billing record to any authenticated user.
+Company name, billing address, tax ID, invoice total, and line items are readable
+by changing one integer. The attacker can map the customer base and invoice values
+over time.
+
+The mechanism is a missing ownership predicate. `InvoiceController.show` loads by
+id only, and `InvoiceResource` serializes the full record. We read 12 of 12
+consecutive ids from a second account; a missing id still returns 404.
+
+## Cross-tenant billing data
+
+An attacker reads company name, billing address, tax ID, invoice total, and line
+items for each invoice id. In Step 04, 12 of 12 consecutive ids belonged to another
+tenant.
+```
 
 Rules:
 
 - Prefer one strong consequence with numbers over five speculative ones.
-- If a consequence is conditional, state the condition in the same paragraph.
+- If a consequence is conditional, put the condition in the same paragraph.
 - Use past tense for executed effects; "would" only for conditional ones.
-- Quantify the ceiling.
+- Quantify the ceiling: total records, tenants, revenue, or affected population.
+- No paragraph longer than 6 sentences.
 
 ---
 

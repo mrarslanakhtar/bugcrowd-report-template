@@ -3,15 +3,24 @@
 ---
 * **Target:** `<in-scope target>` (<type>, <tier if any>)
 * **VRT:** `<category > subcategory>` (default P<n>)
-* **Severity:** **P<n> — CVSS 3.1 `<vector>` = <score>**
+* **Severity:** **P<n>: CVSS 3.1 `<vector>` = <score>**
 * **Asset:** `<specific asset or workflow>`
-* **Version:** `<build/commit/version>`. Evidence level <0–5>.
+* **Version:** `<build/commit/version>`. Evidence level <0 to 5>.
 * **Verified:** <date>, <date>.
 ---
 
 # Summary
 
-<Four to eight plain sentences. Sentence one: what the system does and what it fails to do. Sentence two: what that allows. Sentence three: what was executed. Sentence four: the strongest consequence with a number. Sentence five: the root cause in plain words. Sentence six: the fix. Sentence seven: the cost of leaving it unfixed.>
+<C-level paragraph, 2 to 3 lines. Plain language: what is broken, who is affected, what they lose, and the worst case. No file names, no function names, no VRT.>
+
+<Technical paragraph, 4 to 6 sentences. The exact control that is missing, where it is missing, what the code does instead, and what you executed. One or two numbers.>
+
+- **Root cause:** <the control that is absent>
+- **Impact:** <what an attacker can do>
+- **Consequence:** <what the victim loses>
+- **Worst case:** <the largest reachable outcome>
+
+<One sentence for the fix. One sentence for the cost of leaving it unfixed.>
 
 ---
 
@@ -129,7 +138,9 @@ We observed:
 
 # Impact
 
-<One intro paragraph: the consequence in one place, with numbers before mechanics.>
+<C-level paragraph, 3 to 4 lines. Who loses what, how much, and the worst case, in plain language. No code names.>
+
+<Technical paragraph. The mechanism and the precondition. What state is reachable, why the control fails, what you executed, and the numbers that make it real.>
 
 ## <Consequence 1>
 

@@ -110,6 +110,8 @@ Workflow:
 ## Design principles
 
 - **VRT first.** The category is chosen deliberately; the P-level is argued against the default.
+- **Three-part backbone:** Summary and Impact open with 2 to 4 lines of C-level impact, then a technical paragraph, then bullets or subheadings.
+- **Plain prose:** no em dashes, arrows, emoji, section signs, or decorative symbols in reports.
 - **Tiered.** Quick for clear P4/P5; full for P1–P3 or contested findings.
 - **One root cause.** Two mechanisms means two reports.
 - **Evidence ledger.** Every impact is executed or labeled inferred.

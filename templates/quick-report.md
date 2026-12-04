@@ -3,15 +3,21 @@
 ---
 * **Target:** `<in-scope target>`
 * **VRT:** `<category > subcategory>` (default P<n>)
-* **Severity:** **P<n> — CVSS 3.1 `<vector>` = <score>**
+* **Severity:** **P<n>: CVSS 3.1 `<vector>` = <score>**
 * **Asset:** `<specific asset>`
-* **Version:** `<build/commit>`. Evidence level <0–5>.
+* **Version:** `<build/commit>`. Evidence level <0 to 5>.
 * **Verified:** <date>.
 ---
 
 # Summary
 
-<Three to five sentences. What is broken, what it allows, what you executed, the worst case, the fix.>
+<C-level paragraph, 2 to 3 lines. What is broken, who is affected, what they lose, and the worst case.>
+
+<Technical paragraph, 3 to 4 sentences. The missing control, where it is, what the code does instead, and what you executed.>
+
+- **Root cause:** <...>
+- **Impact:** <...>
+- **Worst case:** <...>
 
 ---
 
@@ -71,7 +77,13 @@ We observed:
 
 # Impact
 
-<One subsection. Who loses what, how much, how often, precondition. Numbers in the first two sentences.>
+<C-level paragraph, 3 to 4 lines. Who loses what, how much, and the worst case.>
+
+<Technical paragraph. The mechanism, precondition, and numbers.>
+
+## <Consequence 1>
+
+<Actor, amount, repeatability, precondition.>
 
 ---
 

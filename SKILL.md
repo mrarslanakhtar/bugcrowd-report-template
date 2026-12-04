@@ -89,6 +89,14 @@ Use `#` for top-level sections, `##` for subsections, `###` for numbered steps. 
 
 ## Summary and Impact structure
 
+Apply this operator instruction verbatim to both sections. Fill it from the finding; keep the shape fixed.
+
+```text
+SUMMARY IS TOO SHORT AND ALSO CONTAIN LARGE PARAGRPAHS TEXT WHICH IS VERY GENERIC AND ALSO VISUALLY DIFFICULT TO NAVIGATE. MAKE IT MORE CONTENTFULL WITH FOLLOWNG THE TANSITION ROOT CAUSE LEADS TO IMPACT THAT LEADS TO CONSEQUENCES ETC.... (THIS SHOULD ACT AS: FIRST PARAGRAPH OF 2/3 LINES AS A PLAIN EXPLAINATION OF WHOLE ISSUE AND IMPACT IN C-LEVE LANGUAGE, THEN SECOND PARGRAPH A TECHNICAL ONE, THEN MAYBE THIRD ONE OR MAYBE BULLETS/NUMBERS ETC). SAME WITH IMPACT SECTION, MAKE IT FIRST EXPLAIN THE IMPACT IN SIMILAR TRANSITION (PLAIN C-LEVEL IMPACT IN ONE PARRAPH OF 3/4 LINES, THEN TECHNICAL PARGRAPH AND THEN SUBHEADINGS OR MAYBE BULLETS/NUMBERS ETC). THESE BOTH SECTIONS, SUMMARY AND IMPACT, ARE THE BACKBONE OUR REPORT WHICH DECIDES IF WE ARE WINING BOUNTY OR NOT, SO MAKE THEM THE STRONGEST ONES.
+
+ALL THROUGH THE REPORT USE HUMANIZED WORDING/PHRASES/SENTENCES. NO EMOJIS, NO EM-DASHES AND NO SYMBOLS.
+```
+
 The Summary and Impact are the backbone of the report. Do not write them as one large paragraph.
 
 **Summary**
@@ -104,6 +112,8 @@ The Summary and Impact are the backbone of the report. Do not write them as one 
 3. **Consequences.** Subheadings or a numbered list, one consequence each, with actor, amount, repeatability, and precondition.
 
 Rules: verdict in the first sentence of the Summary; no paragraph longer than 6 sentences; no em dashes, arrows, emoji, section signs, or decorative symbols.
+
+Detail: `references/summary-impact.md`.
 
 ## VRT selection
 

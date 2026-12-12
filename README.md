@@ -1,6 +1,6 @@
 # Bugcrowd Report Template
 
-A portable report-writing skill for Bugcrowd submissions. VRT-first classification, P1–P5 severity, evidence discipline, humanization, OOS and duplicate rebuttals, and a linter.
+A portable skill for deriving the Bugcrowd **description** from a completed base report. It trims to the 24,500 character cap, keeps the report-04 spine (Summary, The target, Steps to Reproduce, Impact, Remediation, with an optional Bounty request), applies VRT and P1–P5 rules, and lints the result. The full report is authored by `report-director`; this skill does not author it.
 
 Community project. Not affiliated with Bugcrowd.
 
@@ -15,7 +15,7 @@ Most Bugcrowd reports fail for predictable reasons:
 - the target is wrong;
 - the impact is asserted, not shown;
 - the reproduction depends on the author's machine;
-- the report is closed as OOS or duplicate because it did not address the obvious clause.
+- the report is closed as OOS or duplicate because it did not address the obvious clause, or because the body gave the triager the rejection for free.
 
 This skill turns those into gates. It is designed to be forked, adapted, and shared.
 
@@ -68,21 +68,22 @@ Load the skill by name:
 skill: bugcrowd_report_template
 ```
 
-Or run the linter directly:
+Or run the linter directly on the description:
 
 ```bash
-python3 scripts/check_report.py REPORT.md --package . --tier full
+python3 scripts/check_report.py DESCRIPTION.md --package .
 ```
 
 Workflow:
 
 1. Read `SKILL.md`.
-2. Choose the VRT category with `references/vrt-and-severity.md`.
-3. Pick a class in `references/vuln-classes.md`.
-4. Draft from `templates/full-report.md` or `templates/quick-report.md`.
-5. Run the linter.
-6. Fix errors; justify warnings.
-7. Hand off to the operator. The agent never files.
+2. Read the base report from `report-director`. It has no length limit.
+3. Choose the VRT category with `references/vrt-and-severity.md`.
+4. Pick a class in `references/vuln-classes.md`.
+5. Derive the description from `templates/bugcrowd-description.md`, using `templates/trimming-guide.md`.
+6. Run the linter; the cap is 24,500 on the description only.
+7. Fix errors; justify warnings.
+8. Hand off to the operator. The agent never files.
 
 ---
 
@@ -95,13 +96,13 @@ Workflow:
 | `references/vrt-and-severity.md` | VRT selection, P1–P5, CVSS, severity rationale |
 | `references/evidence-and-repro.md` | Proof levels, determinism, clean sandbox, attachments |
 | `references/voice-and-ai-triage.md` | Humanization and AI-triage resistance |
-| `references/duplicate-and-oos.md` | Duplicate taxonomy, OOS rebuttals, severity downgrade counters |
+| `references/duplicate-and-oos.md` | Duplicate taxonomy, OOS decisions, severity downgrade counters (ledger, not body) |
 | `references/submission-fields.md` | Bugcrowd form fields and checklist |
 | `references/vuln-classes.md` | VRT examples, proof bars, P-level anchors per class |
-| `templates/full-report.md` | Full-tier skeleton |
-| `templates/quick-report.md` | Quick-tier skeleton |
-| `templates/metadata-block.md` | Target / VRT / Severity block |
-| `examples/worked-p2.md` | Anonymized full report, lints clean |
+| `templates/bugcrowd-description.md` | Description skeleton, report-04 spine |
+| `templates/trimming-guide.md` | How to trim the base report to 24,100–24,500 |
+| `templates/metadata-block.md` | Target / VRT / Severity block for the form |
+| `examples/worked-p2.md` | Anonymized description example, lints clean |
 | `scripts/check_report.py` | Structural, VRT, evidence, tone, and CVSS lint |
 | `install.sh` | Portable harness installer |
 
@@ -112,12 +113,13 @@ Workflow:
 - **VRT first.** The category is chosen deliberately; the P-level is argued against the default.
 - **Three-part backbone:** Summary and Impact open with 2 to 4 lines of C-level impact, then a technical paragraph, then bullets or subheadings.
 - **Plain prose:** no em dashes, arrows, emoji, section signs, or decorative symbols in reports.
-- **Tiered.** Quick for clear P4/P5; full for P1–P3 or contested findings.
+- **Derived, not authored.** The base report is unlimited; this skill produces the capped description only.
+- **Flexible spine.** Report-04 core sections are the floor; add Timeline, Chained impact or Regulatory only when they carry weight.
 - **One root cause.** Two mechanisms means two reports.
 - **Evidence ledger.** Every impact is executed or labeled inferred.
 - **Self-contained steps.** No package references inside the reproduction.
-- **Say what you do not claim.** Limitations are credibility.
-- **Pre-empt OOS and duplicates.** Name the clause and the nearest sibling.
+- **Argue strength only.** Negative checks, duplicates and OOS decisions live in the engine ledger and README, never in the body.
+- **Optional figures.** A screenshot earns its place; no empty slots.
 - **Portable.** No personal paths, no engagement IDs, no dependencies beyond Python 3.
 
 ---
@@ -128,8 +130,10 @@ The linter checks:
 
 - title length, hedging, severity words, `>`;
 - heading hierarchy and section separators;
-- required Bugcrowd sections;
-- `**Target:**`, `**VRT:**`, `**Severity:**` presence;
+- required report-04 sections, with `# Bounty request` optional;
+- forbidden self-killer sections (`what is not claimed`, duplicate differentiation);
+- the 24,500 character cap on the DESCRIPTION file only, with a 24,100 target floor;
+- `**Target:**`, `**VRT:**`, `**Severity:**` presence (form fields only, skipped for a description body);
 - VRT default vs P-level, and the severity rationale when they differ;
 - CVSS 3.1 vector/score consistency;
 - step self-containment and `Proves:` length;
@@ -169,7 +173,7 @@ Keep the repository root identical to the skill directory so `SKILL.md` stays at
 
 - Change the VRT table in `references/vrt-and-severity.md` as the taxonomy evolves.
 - Add a class to `references/vuln-classes.md`.
-- Add your program-specific OOS clauses to `references/duplicate-and-oos.md`.
+- Add your program-specific OOS clauses to `references/duplicate-and-oos.md`; they feed the ledger, not the body.
 - Keep the spine stable; change the modules.
 
 Pull requests welcome. Keep the skill portable: no personal paths, no engagement-specific identifiers.

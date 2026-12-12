@@ -93,77 +93,56 @@ Rules:
 
 ## Description body
 
-Structure:
+This is the report-04 spine. The description is the paste body; the title, target, VRT and severity are form fields. Cap: 24,500 characters, target 24,100 to 24,500.
 
 ```markdown
 # Summary
-(C-level paragraph, technical paragraph, bullet chain; no subheading before them)
+(C-level paragraph, technical paragraph, numbered kill chain, fix)
 
 ---
 
-# Severity Rationale
-(only if overriding the VRT default or borderline)
-
----
-
-# Target and Affected Surface
-...
-
----
-
-# Actor Model
-...
-
----
-
-# Expected vs Actual
-...
-
----
-
-# Root Cause Analysis
-...
+# The target
+(paragraph, ### How it works, location table, **Root cause.**)
 
 ---
 
 # Steps to Reproduce
-## Prerequisites
-### Step 01. ...
+## Setup
+## Step 1 - ...
+(no package dependencies; figure embeds allowed)
 
 ---
 
 # Impact
-...
-
----
-
-# What Is Not Claimed / OOS
-...
-
----
-
-# Duplicate Differentiation
-...
+## What the attacker gets
+## What was exposed
+## What is missing
+## The worst case
+## Severity
+## Detection
+(add further subsections only when they carry a number, a proof or a consequence)
 
 ---
 
 # Remediation
-...
+(1 minimal, 2 structural, 3 secrets, 4 regression test, 5 detect and rotate)
 
 ---
 
-# References
-...
+# Bounty request (optional)
+(proof and scale, band and ask, Severity/Sensitivity/Proof/Regulation/Standards, the ask, thanks)
 ```
 
 Rules:
 
-- Body starts at `# Summary`; do not repeat the title.
+- Body starts at `# Summary`; do not repeat the title or metadata.
 - Use `---` before each top-level section.
 - No digit-leading headings.
 - Code fences carry a language.
 - Tables are pipe-balanced.
 - The steps are self-contained.
+- No "what is not claimed", duplicate differentiation, or OOS section. Those live in the engine ledger and the README filing notes.
+- Screenshots are optional; add one only when it proves a visual state, and redact cookies, tokens and PII.
 
 ---
 
@@ -203,8 +182,9 @@ Name the zip `SUBMISSION_<FINDING>.zip`. Redact cookies, tokens, and other users
 - [ ] Summary has a C-level paragraph, a technical paragraph, and a bullet chain.
 - [ ] Impact has a C-level paragraph, a technical paragraph, and numbered or subheaded consequences.
 - [ ] Severity has a conditional matrix.
-- [ ] **What is not claimed / OOS** is present.
-- [ ] Duplicate differentiation is present when risk exists.
+- [ ] Bounty request section, if present, has the ask and the case bullets (optional).
+- [ ] Description length is 24,100 to 24,500 characters (cap 24,500).
+- [ ] No "what is not claimed", duplicate or OOS section in the body.
 - [ ] Linter passes.
 - [ ] Package reproduces in a clean sandbox.
 - [ ] Nothing is filed by the agent; the operator submits.

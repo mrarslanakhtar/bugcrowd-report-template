@@ -85,10 +85,6 @@ Because the object-owner comparison is absent in `InvoiceController.show`, any a
 | 4. Response serializes all fields | `InvoiceResource` | Billing address, tax ID, total, and line items are exposed |
 | 5. List endpoint trusts `account_id` | `InvoiceController.index` | The same data is readable in bulk |
 
-## Different root cause
-
-The nearest session finding concerns session fixation: the session id is not rotated on login. This report concerns object authorization after authentication. The session can be perfectly fresh and the invoice still leaks. The fix is an ownership predicate, not session rotation.
-
 ---
 
 # Steps to Reproduce
@@ -201,30 +197,6 @@ Ids are sequential. One request per invoice, no victim interaction, no rate-limi
 
 ---
 
-# What Is Not Claimed / OOS
-
-- Not a write or delete: the endpoint is read-only.
-- Not a session or authentication bypass: both sessions are valid.
-- Not user enumeration: the finding is object authorization after login, not account discovery.
-- Not a rate-limit issue: the endpoint accepts the requests; the finding is the missing ownership check.
-- Not tested on the mobile API; the web API is the evidence.
-
----
-
-# Duplicate Differentiation
-
-| Dimension | This report | Nearest sibling |
-|---|---|---|
-| Root cause | Missing object-owner check in the invoice query | Session id not rotated on login |
-| Vulnerable transition | Authenticated user reads another tenant's invoice | Cookie survives authentication |
-| Prerequisite | Free account, sequential invoice id | Attacker can set a cookie |
-| Impact | Cross-tenant billing PII | Account takeover via fixed session |
-| Fix | Scope the query by `account_id` | Rotate session on login |
-
-The session finding does not touch the invoice query. A fresh session still reads the wrong invoice.
-
----
-
 # Remediation
 
 1. **Minimal fix.** Add `AND account_id = :session_account` to `InvoiceRepository.findById`, or compare after load and return `404`.
@@ -242,3 +214,23 @@ The session finding does not touch the invoice query. A fresh session still read
 | 12 consecutive cross-tenant reads | Executed | Step 04 |
 | Missing id returns 404 | Executed | Step 04 |
 | Mobile API affected | Inferred | Same controller; not tested |
+
+---
+
+# Bounty request
+
+I proved the full path: a free account reads any tenant's invoice by changing one integer, 12 of 12 consecutive ids belonged to another tenant, and a missing id returns 404.
+
+A P2 finding tops out at $2,000 on this program. For the cross-tenant exposure shown, I request a matching $2,000 bonus, for a total of $4,000.
+
+- **Severity.** CVSS 3.1 6.5 (`AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N`), no scope change because the data stays inside the platform.
+- **Sensitivity.** Company name, billing address, tax ID, invoice total and line items for every invoice id.
+- **Proof.** 12 of 12 consecutive ids belonged to another tenant, and a missing id returns 404.
+- **Regulation.** GDPR Article 4(1) personal data for sole traders; Articles 32 and 33 apply.
+- **Standards.** OWASP A01; CWE-639.
+
+I respectfully request a bounty of $4,000 for this finding.
+
+---
+
+**A note of thanks.** Thank you very much to the program security team for this review; I will gladly share further evidence.

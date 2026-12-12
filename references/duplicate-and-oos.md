@@ -1,12 +1,20 @@
-# Duplicate and Out-of-Scope
+# Duplicate and Out-of-Scope: ledger and filing notes
 
-Bugcrowd triagers close a large share of reports as duplicate, out of scope, or informational. Most of those closures are preventable in the report itself.
+Duplicate and out-of-scope risk is real, and it decides whether a report should be filed at all. It is handled in the **engine ledger** and the **README filing notes**, never written into the Bugcrowd description.
+
+Why: a body section that names what is not claimed, or compares itself to a sibling, hands the triager the rejection or the merge for free. The body argues only strength. The negative checks are recorded where the operator can read them and where the triager cannot.
+
+| Where | What goes there |
+|---|---|
+| Engine ledger | root-cause match, duplicate classification, OOS clauses considered, defender and cold-reader verdicts |
+| README filing notes | the same outcome in short form, plus the sibling list and the filing decision |
+| Description body | none of it. No "what is not claimed", no duplicate differentiation, no OOS rebuttal |
 
 ---
 
 ## The root-cause sentence
 
-Write this before anything else:
+Write this before anything else, and store it with the ledger entry:
 
 > Because `<control>` is absent at `<location>`, `<actor>` can reach `<state>` and cause `<impact>`.
 
@@ -20,149 +28,94 @@ If the sentence needs an "and", you have two findings. If it names a symptom ins
 
 ---
 
-## Duplicate taxonomy
+## Duplicate classification (ledger)
 
 | Class | Meaning | Action |
 |---|---|---|
-| **Exact duplicate** | Same root cause, same target, same impact | Do not file; add evidence |
+| **Exact duplicate** | Same root cause, same target, same impact | Do not file; add evidence to the existing report |
 | **Same root cause** | Same mechanism, different endpoint | One report; list instances |
-| **Related but distinct** | Different root cause, overlapping symptom | File separately; add differentiation |
+| **Related but distinct** | Different root cause, overlapping symptom | File separately |
 | **Distinct** | Different mechanism and impact | File separately |
 
-Compare root cause, vulnerable transition, prerequisite, target, and fix. Do not classify by keyword similarity.
+Compare root cause, vulnerable transition, prerequisite, target, and fix. Do not classify by keyword similarity. Record the class and the sibling in the ledger.
 
 ---
 
-## Duplicate comparison table
+## Out-of-scope clauses (ledger decision, not body text)
 
-| Dimension | This report | Nearest sibling |
-|---|---|---|
-| Root cause | Reset token not bound to account | Session id not rotated on login |
-| Vulnerable transition | Token accepted from any session | Cookie survives authentication |
-| Prerequisite | Victim email address | Attacker can set a cookie |
-| Impact | Account takeover via reset | Account takeover via fixed session |
-| Fix | Bind token to account and session | Rotate session on login |
-
----
-
-## Out-of-scope clauses and rebuttals
+Use these to decide whether the finding survives the program's scope. Record the conclusion and the clause in the ledger. Do not paste the rebuttal into the description.
 
 ### "Rate limiting is missing"
 
-**When it is OOS:** the program excludes rate-limit-only reports.
-
-**Rebuttal:** show the impact beyond the limit.
-
-> The endpoint allows 1,000 attempts per minute per account. In Step 04, 10,000
-> attempts covered the 10^6 OTP space in 10 minutes; one code was accepted. The
-> finding is the missing attempt cap per account, not the absence of a generic
-> rate limit.
-
-If the only impact is "many requests", it is P4/P5 or OOS. If it reaches ATO, OTP brute force, or resource exhaustion, say so with numbers.
+Decide from impact: if the only impact is "many requests", it is P4/P5 or OOS. If it reaches ATO, OTP brute force, or resource exhaustion, the finding survives and the body shows the numbers.
 
 ### "Debug information is not a vulnerability"
 
-**Rebuttal:** connect the disclosure to an asset.
-
-> The stack trace exposes the internal ORM query, the database host, and the
-> tenant id. The same host is reachable from the public API; the disclosure is the
-> first step of the SSRF chain in Step 06.
-
-If it is only a stack trace with no sensitive value, accept P5 or OOS.
+Decide from the asset: a stack trace with no sensitive value is P5 or OOS. A trace that exposes the ORM query, the database host, or a tenant id, and that the same host reaches, survives as the first step of a chain.
 
 ### "User enumeration is OOS"
 
-**Rebuttal:** show the sensitive consequence.
-
-> The reset endpoint returns different bodies for registered and unregistered
-> emails. In Step 03, 500 addresses produced a 100% separation. The endpoint is
-> also the only way to discover which corporate emails have accounts, which the
-> program treats as PII.
-
-If the program explicitly excludes enumeration, quote the clause and show why the data class is different.
+Decide from the consequence. If the program explicitly excludes enumeration, quote the clause in the ledger and check whether the data class is different.
 
 ### "Self-XSS is OOS"
 
-**Rebuttal:** show delivery.
-
-> The payload is stored in the profile and rendered to the admin in the approval
-> queue. The victim does not paste it; the admin views it. That is stored XSS, not
-> self-XSS.
+Decide from delivery. A payload stored in a profile and rendered to an admin is stored XSS, not self-XSS.
 
 ### "Best practice / missing header"
 
-**Rebuttal:** show a concrete attack.
-
-> The missing `X-Frame-Options` lets an attacker frame the payment confirmation
-> page. Step 05 shows the click completing a transfer. That is clickjacking with a
-> state change, not a header checkbox.
-
-If there is no attack, accept P4/P5 or OOS.
+Decide from attack. If there is no concrete attack, accept P4/P5 or OOS.
 
 ### "Requires user interaction"
 
-**Rebuttal:** show the interaction is passive or expected.
-
-> The victim only opens the shared document; no paste, no drag, no confirmation.
-> The payload executes on render.
+Decide from the interaction. A victim who only opens a shared document is passive and expected; a victim who must paste is not.
 
 ### "Not exploitable in production"
 
-**Rebuttal:** prove the deployment.
-
-> The same build is served from the in-scope target; the response header
-> `x-app-version: 2026.12.01` matches production. Step 02 shows the request on the
-> in-scope host.
+Decide from deployment parity: same build, same headers, same bundle, same API on the in-scope host.
 
 ### "Third-party component"
 
-**Rebuttal:** show the program owns the integration or the configuration.
-
-> The vulnerable library is bundled in the in-scope application, and the unsafe
-> configuration is set by the application, not the library default.
+Decide from ownership: the vulnerable library is bundled in the in-scope application, and the unsafe configuration is set by the application.
 
 ### "Theoretical"
 
-**Rebuttal:** execute the state transition.
-
-> Step 04 shows the token accepted from a second session and the password changed.
-> That is the full path, not a code-reading inference.
+Decide from execution: the state transition must be executed in the base report, not inferred from code.
 
 ### "Known/accepted risk"
 
-**Rebuttal:** quote the program's scope or the design intent.
-
-> The program's scope lists this target and does not exclude the class. The
-> behaviour violates the adjacent control in `PasswordResetService`, which binds
-> tokens for the newer flow.
+Decide from the program's scope and design intent. If the target is in scope and the class is not excluded, the finding survives.
 
 ### "Duplicate"
 
-**Rebuttal:** use the comparison table. State the different root cause, transition, or impact. If it is genuinely the same root cause, say so and explain why the impact is distinct.
+Decide from the comparison table. If it is genuinely the same root cause, do not file it. If the impact is distinct, file it and record why in the ledger.
 
 ---
 
-## Severity downgrade counters
+## Severity downgrade counters (used in the body, positively)
 
-| Downgrade | Counter |
+Where a triager might downgrade, the body answers with the positive fact, not a rebuttal:
+
+| Downgrade | Positive fact to state |
 |---|---|
-| "Requires an account" | Show the account is free and self-service; `PR:L`, not `PR:N` |
-| "Requires user interaction" | Show the interaction is passive or expected |
+| "Requires an account" | The account is free and self-service; `PR:L`, not `PR:N` |
+| "Requires user interaction" | The interaction is passive or expected |
 | "Limited data" | List the fields and the record count |
-| "Only affects QA" | Show production parity or accept the QA discount |
-| "Compensating control" | Show the control is bypassed or absent on the path |
-| "Rate limited" | Measure; show the impact fits inside the limit |
-| "Needs a race" | Show the race is reliable with N attempts |
-| "Admin can fix" | Show the window before the fix and who is exposed |
+| "Only affects QA" | State production parity, or accept the QA discount |
+| "Compensating control" | The control is bypassed or absent on the path |
+| "Rate limited" | The measured impact fits inside the limit |
+| "Needs a race" | The race is reliable with N attempts |
+| "Admin can fix" | The window before the fix and who is exposed |
+
+These are written as capability and scale in `## What the attacker gets` and `## What was exposed`. They are not written as an OOS section.
 
 ---
 
 ## QA vs production
 
-- Confirm which target the program expects. Some programs accept QA findings at a reduced priority; some exclude QA.
+- Confirm which target the program expects. Some accept QA findings at reduced priority; some exclude QA.
 - If you test QA, prove production parity: same build, same headers, same bundle, same API.
-- If production is WAF-blocked, state it; use QA as the evidence and production as the inferred path.
-- Put the target and version in the metadata.
+- If production is WAF-blocked, state it in the base and use QA as the evidence.
+- Put the target and version in the form fields and the ledger.
 
 ---
 
@@ -178,16 +131,16 @@ If there is no attack, accept P4/P5 or OOS.
 
 ---
 
-## Pre-submission duplicate/OOS checklist
+## Pre-filing checklist (ledger)
 
 - [ ] One-sentence root cause, no "and".
 - [ ] Nearest sibling identified by mechanism.
-- [ ] Comparison table written if duplicate risk exists.
-- [ ] Internal finding IDs removed.
-- [ ] Likely OOS clause addressed in **What is not claimed / OOS**.
-- [ ] Target and version in metadata.
+- [ ] Duplicate class recorded, with the sibling.
+- [ ] Internal finding IDs removed from the description.
+- [ ] Likely OOS clause considered and the decision recorded.
+- [ ] Target and version in the form fields.
 - [ ] Impact quantified beyond the OOS threshold.
 - [ ] Defender pass completed; surviving objections recorded.
-- [ ] Cold reader named the weakest sentence; it is fixed.
-- [ ] Title vocabulary differs from the sibling.
+- [ ] Cold reader named the weakest sentence; it is fixed in the description.
+- [ ] The description body carries no "what is not claimed", duplicate, or OOS section.
 - [ ] Evidence in the first screen is executed, not read.

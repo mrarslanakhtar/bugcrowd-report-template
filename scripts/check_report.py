@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Lint a Bugcrowd report for structure, VRT/priority, evidence, and tone.
+"""Lint the Bugcrowd DESCRIPTION derived from a base report.
+
+The base report is authored by `report-director` and has no length limit. This
+skill produces one file: the Bugcrowd description (DESCRIPTION.md,
+bugcrowd_description.md, or any body that starts at "# Summary"), trimmed to
+24,100-24,500 characters with a cap of 24,500.
+
+The cap applies to the description only. A base report named REPORT.md or
+full_report.md is never capped.
 
 Usage:
     python3 check_report.py REPORT.md
     python3 check_report.py REPORT.md --package .
+    python3 check_report.py DESCRIPTION.md --package .
     python3 check_report.py REPORT.md --tier quick
     python3 check_report.py REPORT.md --no-paths
 
@@ -22,11 +31,33 @@ from pathlib import Path
 EXTERNAL_PREFIXES = ("evidence/", "logs/", "poc/", "screenshots/", "repro/", "reference/", "attachments/")
 KNOWN_FILES = ("REPORT.md", "README.md", "SHA256SUMS.txt")
 
+# The gold spine is the filed P1 report: a description body that starts at
+# "# Summary". Required sections are the ones in that body. "# Bounty request"
+# is optional. Negative checks (what is NOT claimed, duplicate differentiation)
+# are self-killers and are FORBIDDEN in the body; they live in the engine ledger
+# and the README filing notes, never in the report.
 REQUIRED_FULL = [
-    "summary", "target", "expected", "actual", "root cause", "steps to reproduce",
-    "impact", "remediation", "not claimed", "duplicate",
+    "summary", "target", "steps to reproduce", "impact", "remediation",
 ]
-REQUIRED_QUICK = ["summary", "target", "expected", "actual", "steps to reproduce", "impact", "remediation"]
+REQUIRED_QUICK = ["summary", "target", "steps to reproduce", "impact", "remediation"]
+
+# Headings that must never appear in the report body (operator standard).
+FORBIDDEN_SECTION_RE = re.compile(
+    r"^#{1,6}\s+.*(what is not claimed|not claimed|duplicate differentiation|"
+    r"dedup differentiation|duplicate analysis|oos rebuttal).*$",
+    re.I,
+)
+
+# The description is the only capped file; the base report is unlimited.
+DESCRIPTION_MAX = 24500
+DESCRIPTION_TARGET = (24100, 24500)
+DESCRIPTION_CANDIDATES = (
+    "DESCRIPTION.md",
+    "description.md",
+    "bugcrowd_description.md",
+    "DESCRIPTION_25K.md",
+    "description_25k.md",
+)
 
 STRONG_WORDS = [
     "comprehensive", "robust", "leverage", "delve", "seamless", "holistic",
@@ -39,6 +70,10 @@ WEAK_WORDS = [
     "landscape", "realm", "navigate", "highlight", "vital", "significant",
     "facilitate", "numerous", "various", "effectively", "essentially",
     "ultimately", "notably", "particularly", "ensure",
+    # hedge words — confidence: replace with assertive proof voice ("I proved / is"),
+    # never hedge the finding. (Remediation suggestions are the one place a soft
+    # "could" is acceptable; the warning is guidance, not a hard error.)
+    "might", "could", "would", "seems", "arguably", "somewhat", "maybe",
 ]
 WEAK_IMPACT = [
     "could potentially", "may lead", "might lead", "possibly", "potentially",
@@ -58,6 +93,7 @@ class Report:
         self.lines = text.splitlines()
         self.in_code, self.fence_opens = self._code_mask()
         self.headings = self._headings()
+        self.body_only = False
         self.title = self._title()
 
     def _code_mask(self):
@@ -88,12 +124,21 @@ class Report:
                 continue
             m = HEADING_RE.match(line)
             if m and len(m.group(1)) == 1:
-                return m.group(2).strip()
+                text = m.group(2).strip()
+                # A Bugcrowd description body starts at "# Summary". The title
+                # and metadata are separate Bugcrowd fields, so no report title
+                # is present in the body.
+                if text.lower().startswith("summary"):
+                    self.body_only = True
+                    return ""
+                return text
             return ""
         return ""
 
     def top_sections(self):
         h1 = [h for h in self.headings if h[1] == 1]
+        if self.body_only:
+            return h1
         if len(h1) > 1:
             return h1[1:]
         if len(h1) == 1:
@@ -142,6 +187,9 @@ class Linter:
 
     def check_title(self):
         title = self.r.title
+        if self.r.body_only:
+            # Description body: the title is a separate Bugcrowd form field.
+            return
         if not title:
             self.error("title", "no H1 title found")
             return
@@ -168,7 +216,7 @@ class Linter:
         levels = [h[1] for h in self.r.headings]
         for i in range(1, len(levels)):
             if levels[i] > levels[i - 1] + 1:
-                self.error("headings", f"line {self.r.headings[i][0]}: H{levels[i]} after H{levels[i-1]}")
+                self.warn("headings", f"line {self.r.headings[i][0]}: H{levels[i]} after H{levels[i-1]}")
         seen = set()
         for line, _level, text in self.r.headings:
             if not text:
@@ -193,11 +241,28 @@ class Linter:
             if item not in names:
                 self.error("sections", f"missing required section containing {item!r}")
 
+    def check_forbidden_sections(self):
+        # The operator standard forbids self-killer sections outright: a report
+        # must not carry "what is not claimed" or duplicate differentiation.
+        # Those negative checks belong in the engine ledger and README notes.
+        for i, line in enumerate(self.r.lines):
+            if self.r.in_code[i]:
+                continue
+            if FORBIDDEN_SECTION_RE.match(line):
+                self.error(
+                    "sections",
+                    f"line {i+1}: forbidden self-killer section {line.strip()!r}; "
+                    "move negative and duplicate checks to the engine ledger and README",
+                )
+
     def check_metadata(self):
         text = self.r.text
         target = re.search(r"\*\*Target:\*\*\s*([^\n]+)", text)
         vrt = re.search(r"\*\*VRT:\*\*\s*([^\n]+)", text)
         sev = re.search(r"\*\*Severity:\*\*\s*([^\n]+)", text)
+        if self.r.body_only and not (target or vrt or sev):
+            # Description body: metadata is a separate Bugcrowd form field.
+            return
         if not target:
             self.error("metadata", "missing **Target:** line")
         if not vrt:
@@ -281,6 +346,8 @@ class Linter:
             return
         start, end = bounds
         body = "\n".join(self.r.lines[i] for i in range(start, end) if not self.r.in_code[i])
+        # Figure embeds are presentation, not reproduction dependencies.
+        body = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body)
         for p in EXTERNAL_PREFIXES:
             if p in body:
                 self.error("steps", f"steps reference `{p}`; they must be self-contained")
@@ -458,29 +525,68 @@ class Linter:
 
     # -- description and semantic validity --------------------------------
 
+    def _description_path(self):
+        """Return the description file path, or the current file if it is one.
+
+        The description is the capped file: it starts at "# Summary" (body-only)
+        or uses an explicit DESCRIPTION name. A base-style report with a title
+        and metadata is not the description. Only the description is capped.
+        """
+        if self.r.body_only:
+            return self.r.path
+        if self.r.path.name in DESCRIPTION_CANDIDATES:
+            return self.r.path
+        for name in DESCRIPTION_CANDIDATES:
+            candidate = self.package / name
+            if candidate.is_file():
+                return candidate
+        for candidate in sorted(self.package.glob("*submission_file*.md")):
+            if candidate == self.r.path:
+                continue
+            try:
+                first = next(
+                    (ln.strip() for ln in candidate.read_text(encoding="utf-8").splitlines() if ln.strip()),
+                    "",
+                )
+            except Exception:
+                continue
+            if first.lower().startswith("# summary"):
+                return candidate
+        return None
+
     def check_description(self):
-        """Validate the submission description (DESCRIPTION_25K.md) if present."""
-        path = self.package / "DESCRIPTION_25K.md"
-        if not path.is_file():
-            self.warn("description", "DESCRIPTION_25K.md not found in package")
+        """Apply the Bugcrowd description cap to the DESCRIPTION file only."""
+        path = self._description_path()
+        if path is None:
+            self.warn(
+                "description",
+                "no Bugcrowd description file (DESCRIPTION.md) found; "
+                "the full report has no length cap",
+            )
             return
         try:
             text = path.read_text(encoding="utf-8")
         except Exception as exc:
-            self.error("description", f"cannot read DESCRIPTION_25K.md: {exc}")
+            self.error("description", f"cannot read {path.name}: {exc}")
             return
         n = len(text)
-        if n > 25000:
-            self.error("description", f"{n} characters; the Bugcrowd limit is 25000")
-        elif n > 24800:
-            self.warn("description", f"{n} characters; close to the 25000 limit")
-        elif n < 3000:
-            self.warn("description", f"{n} characters; unusually short for a submission")
+        if n > DESCRIPTION_MAX:
+            self.error(
+                "description",
+                f"{n} characters; the Bugcrowd description cap is {DESCRIPTION_MAX}",
+            )
+        elif n < DESCRIPTION_TARGET[0]:
+            self.warn(
+                "description",
+                f"{n} characters; below the {DESCRIPTION_TARGET[0]}-{DESCRIPTION_TARGET[1]} target band",
+            )
+        elif n > DESCRIPTION_TARGET[1] - 50:
+            self.warn("description", f"{n} characters; close to the {DESCRIPTION_MAX} cap")
         first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
         if first and not first.lower().startswith("# summary"):
             self.warn("description", "should start at '# Summary'; the title and metadata are separate Bugcrowd fields")
         if re.search(r"\*\*(Target|VRT|Severity):\*\*", text):
-            self.warn("description", "contains metadata lines; keep them in SUBMISSION.md, not the description")
+            self.warn("description", "contains metadata lines; keep them in the full report, not the description")
         for line in text.splitlines():
             for token in BACKTICK_RE.findall(line):
                 if any(token.startswith(p) for p in ("logs/", "poc/", "audit/", "evidence/", "attachments/", "screenshots/", "repro/")):
@@ -538,6 +644,7 @@ class Linter:
         self.check_title()
         self.check_headings()
         self.check_required()
+        self.check_forbidden_sections()
         self.check_metadata()
         self.check_fences()
         self.check_tables()

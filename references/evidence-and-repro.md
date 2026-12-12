@@ -174,7 +174,7 @@ Record the result in the package README: date, clean home, marker list, pass cou
 | Artifact | Use |
 |---|---|
 | HAR | Full request/response chain; redact cookies and auth headers |
-| Screenshots | State before/after; annotate the key field |
+| Screenshots | Optional. Use only when a visual state proves more than text; annotate the key field |
 | Video | Multi-step UI flows; keep under the platform limit |
 | Zip | PoC, logs, source trace, checksums |
 | Text logs | Prefer text over images for grep-ability |
@@ -182,10 +182,12 @@ Record the result in the package README: date, clean home, marker list, pass cou
 Rules:
 
 - The body must be convincing without attachments.
+- A screenshot is situational, not a mandatory slot: add it for a rendered page, a UI state, or timing that reads poorly as text.
 - Redact session cookies, tokens, and other users' PII.
 - Keep one artifact per claim; name files after the step.
 - Use `SHA256SUMS.txt` for the zip.
 - Test the zip from a clean directory.
+- The base report may carry the full screenshot set; the description carries only the one or two that carry weight.
 
 ---
 

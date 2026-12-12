@@ -270,6 +270,6 @@ signature forgery; cross-domain replay; key recovery; safety failure; liveness h
 
 - Name the missing control, not the class.
 - Use the program's VRT category, not the academic name.
-- If the class has a known OOS clause, address it in **What is not claimed / OOS**.
+- If the class has a known OOS clause, consider it in the engine ledger and decide whether the finding survives; do not write the rebuttal into the body.
 - If the finding spans classes, choose the category of the root cause and list the secondary impact in the body.
 - If the VRT default underrates the demonstrated impact, write the severity rationale; do not silently choose a higher category.
